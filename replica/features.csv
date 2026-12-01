@@ -1,0 +1,15 @@
+feature,area,priority,original,clone,notes
+Product search with category scope,catalogue,must,yes,yes,"server-rendered, header search + category filter"
+Category tree + price + stock filters,catalogue,must,yes,yes,"8 clean categories, price/stock/sort; no per-product categories"
+Product page with specs tab,catalogue,must,partial,partial,spec table works; real specs/datasheets still to be added by owner
+Request a quote (prefilled from product),b2b,must,yes,yes,form + API; stores to local file until a database is added
+Cart and checkout,commerce,must,unknown,no,not built: quote-first model; add after payment provider chosen
+Local payments bKash/Nagad/card,commerce,must,no,no,needs provider account
+WhatsApp/Call/Email floating bar,support,must,yes,yes,
+Bangla/English toggle,i18n,should,yes,yes,"/en and /bn URLs, English default"
+Wishlist and compare,catalogue,should,yes,no,
+Brand pages and brand filter,catalogue,should,no,no,
+Datasheet / manual PDF per product,catalogue,should,no,no,needs owner files
+Real testimonials and case studies,trust,should,partial,no,"removed on purpose until real, permitted ones exist"
+Order tracking,commerce,could,unknown,no,
+Server-side rendered pages + schema.org Product,seo,must,no,yes,"SSG, Product + Breadcrumb + Organization JSON-LD, sitemap, robots, hreflang"

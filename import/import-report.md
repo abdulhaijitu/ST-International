@@ -1,0 +1,160 @@
+# Import report (imported)
+
+Rows: 572. Products: 572.
+
+## Products by new category
+- education-kits: 169
+- consumables-test-kits: 100
+- glass-plasticware: 92
+- lab-equipment: 83
+- water-soil-testing: 28
+- weighing: 28
+- textile-lab: 27
+- safety: 20
+- other: 13
+- civil-soil-testing: 12
+
+## Went to "other" (13). Check these and move them in the admin
+- 5 Liter Insulated Chiller Ice Box – Vaccine Box  [old category: -medical-device]
+- Blood pressure Monitor-Japan  [old category: -medical-device]
+- Blunt Bird Non Contact Infrared Thermometer, DN-997 for Human Body  [old category: -medical-device]
+- Classic wooden chair  [old category: classic-wooden-chair]
+- Clinical Classic Glass Thermometer for Human Temperature Test  [old category: -medical-device]
+- Clotech Normal 99.9 % Germs Killer  [old category: cleaning-item]
+- Disposable Medical Syringe 3 mI  [old category: -medical-device]
+- Disposable Medical Syringe 3 ml  [old category: -medical-device]
+- Disposable Medical Syringe 5 mL  [old category: -medical-device]
+- HTC-2 Temperature Humidity Digital Hygrometer with Alarm Clock  [old category: -medical-device]
+- Microbe-Lift Nite-Out II Nitrifying Aquarium Bacteria  [old category: bioflog-equipment]
+- Stitch Cutting Scissor  [old category: surgical-instruments]
+- Toshibathermo Thermometer  [old category: -medical-device]
+
+## Shortened addresses: the old link redirects to the new one (5)
+- 6-in-1-ph-meter-ec-tds-salinity-sg-temp-high-precision-probe... -> 6-in-1-ph-meter-ec-tds-salinity-sg-temp-high-precision-probe-water-quality-testing-acidometer-for
+- categories-edu-lab-materials-physics-lab-materialstags-astro... -> categories-edu-lab-materials-physics-lab-materialstags-astronomical-telescope-professional
+- descrption-camry-ek4350-electronic-digital-kitchen-scale-lcd... -> descrption-camry-ek4350-electronic-digital-kitchen-scale-lcd-screen-white-backlight-low-error
+- digital-lcd-two-pins-digital-wood-moisture-meter-wood-humidi... -> digital-lcd-two-pins-digital-wood-moisture-meter-wood-humidity-tester-hygrometer-timber-damp
+- jldg-air-quality-tester-co2-tvoc-meter-temperature-humidity-... -> jldg-air-quality-tester-co2-tvoc-meter-temperature-humidity-measuring-device-carbon-dioxide-monitor
+
+## Names shortened to 160 characters (full text kept at the start of the description)
+- Descrption Camry EK4350 Electronic Digital Kitchen Scale LCD Screen White Backlight Low & Error Indicator High Accuracy Food Scale with Max Capacity 5 kg
+
+## No price: quote only (2)
+- Digisystem Digital Circulating Water Bath DSB-1000D
+- Digital Autoclave DGS-280B+ with thermostat
+
+## Old category to new category (every old category, with how many products)
+- (none) -> civil-soil-testing: 3
+- (none) -> education-kits: 1
+- (none) -> lab-equipment: 17
+- (none) -> textile-lab: 2
+- (none) -> water-soil-testing: 11
+- (none) -> weighing: 4
+- -3-in1-analog-soil-ph-moisture-and-light-meter -> water-soil-testing: 1
+- -analytical-and-precious-weighing-balance -> weighing: 2
+- -analytical-and-precious-weighing-balance- -> weighing: 3
+- -analytical-balance -> weighing: 4
+- -analytical-balance- -> weighing: 1
+- -artificial-model- -> education-kits: 1
+- -az8372-water-salinity-meter -> water-soil-testing: 1
+- -buffer-solution-ph-700-merck -> consumables-test-kits: 1
+- -bunsen-burner-for-lab-use -> lab-equipment: 1
+- -ceramic-muffle-furnace-model-tc-4-10 -> lab-equipment: 1
+- -chemistry-lab-materials- -> education-kits: 71
+- -digital-stop-watch-5898-china -> lab-equipment: 1
+- -electronic-analytical-balance-fa2204-220gm -> weighing: 1
+- -filter-papers -> consumables-test-kits: 4
+- -first-aid-supplies -> safety: 5
+- -gsm-instrument -> textile-lab: 10
+- -lab-glassware -> glass-plasticware: 2
+- -lab-plasticware -> glass-plasticware: 39
+- -laboratory-light- -> lab-equipment: 1
+- -medical-device -> other: 9
+- -meters-and-timers- -> lab-equipment: 1
+- -physics-lab-materials- -> education-kits: 5
+- -portable-hanging-scale-and-kitchen-scale- -> weighing: 3
+- -precision-balance -> weighing: 1
+- -temperature -> lab-equipment: 3
+- -test-kits -> consumables-test-kits: 32
+- -test-paper-strips -> consumables-test-kits: 4
+- -uncategorized- -> lab-equipment: 1
+- -wood-paper-grain-moisture-meter- -> lab-equipment: 2
+- 3-in-1-digital-tds-ec-temp-conductivity-meter -> water-soil-testing: 1
+- 38mm-small-gsm-cutter-sja38-suja-global-singapore -> textile-lab: 1
+- 4-in-1-soil-survey-meter-soil-ph-moisture-sunlight-temp-meter -> water-soil-testing: 2
+- 5-in-1-soil-ph-water-moisture-meter-garden-plants-flowers-moist-tester -> water-soil-testing: 1
+- 8-in-1-soil-probe -> water-soil-testing: 1
+- accessories -> lab-equipment: 6
+- acv-cylinder-mold-150mm-x-120mm-1-set -> civil-soil-testing: 1
+- adwa-stainless-steel-temperature-probe-a-7662 -> lab-equipment: 1
+- analog-autoclave-machine-18-liter-280a -> lab-equipment: 1
+- analytical-balance -> weighing: 1
+- and-gulf-ek600-laboratory-electronic-precision-balance-600gm -> weighing: 1
+- artificial-model -> education-kits: 6
+- atc-hydrometer-in-wine-making-brix-refractometer-0-32 -> lab-equipment: 1
+- atc-portable-salinity-refractometer-0-100-ppt-0-10 -> water-soil-testing: 1
+- bioflog-equipment -> lab-equipment: 1
+- bioflog-equipment -> other: 1
+- bioflog-equipment -> water-soil-testing: 1
+- biology-lab-materials -> education-kits: 24
+- casio-digital-stopwatch-hs-70w-1df -> lab-equipment: 1
+- civil-soil-and-constructions -> civil-soil-testing: 2
+- civil-soil-construction -> civil-soil-testing: 3
+- classic-wooden-chair -> other: 1
+- cleaning-item -> other: 1
+- color-guides -> consumables-test-kits: 2
+- color-lights -> lab-equipment: 3
+- concrete-cylinder-molds-1-set-3-cylinder1-rod -> civil-soil-testing: 1
+- concrete-cylinder-molds-1-set-3-cylinder1-rod- -> civil-soil-testing: 1
+- concrete-test-gang-mold-706mm-x-706mm-x-706mm -> civil-soil-testing: 1
+- cowbell-8-hole-centrifuge-machine -> lab-equipment: 1
+- cuvette -> glass-plasticware: 2
+- digisystem-digital-circulating-water-bath-dsb-1000d -> lab-equipment: 1
+- digisystem-digital-rotator-dsr-2100d -> lab-equipment: 1
+- digisystem-laboratory-digital-hot-air-oven-dso-300d -> lab-equipment: 1
+- digisystem-roller-mixer-rm-500 -> lab-equipment: 1
+- digital-6-hole-water-bath-china -> lab-equipment: 1
+- digital-autoclave- -> lab-equipment: 1
+- digital-biochemical-lab-orbital-linear-flask-shaker-hy-4c -> lab-equipment: 1
+- digital-brix-refractive-index-refractometer-0-90-brix-for-sugar-in-wine-concentration-of-fruits -> lab-equipment: 1
+- digital-cotton-moisture-meter-ms7100 -> textile-lab: 1
+- digital-melting-point-apparatus -> lab-equipment: 1
+- digital-pocket-ph-meter-with-auto-calibration-system -> water-soil-testing: 1
+- digital-portable-paper-moisture-meter-dm-200p -> lab-equipment: 1
+- digital-probe-type-thermometer-tp-101 -> lab-equipment: 1
+- digital-salinity-pen-8372-az-taiwan -> water-soil-testing: 1
+- digital-soil-3-way-analyzer-ph-fertility-temperaturemeter -> water-soil-testing: 1
+- digital-soil-moisture-meter-rapitestluster-leaf -> water-soil-testing: 1
+- digital-soil-ph-meter-rapitestluster-leaf -> water-soil-testing: 1
+- digital-soil-thermometer-rapitestluster-leaf -> water-soil-testing: 1
+- digital-tablet-hardness-tester-yd-1 -> lab-equipment: 1
+- digital-wood-moisture-and-humidity-tester-mt-15 -> lab-equipment: 1
+- discharge-tube-with-source -> education-kits: 1
+- double-rings-9-cm-filter-paper-100-pcs-per-box -> consumables-test-kits: 1
+- duran-lab-glass-bottle-2000ml -> glass-plasticware: 1
+- education-lab-materials -> education-kits: 1
+- electronic-components -> lab-equipment: 7
+- filter-papers -> consumables-test-kits: 2
+- gsm-instrument -> textile-lab: 3
+- humidity-hygrometer- -> lab-equipment: 1
+- lab-consumables- -> consumables-test-kits: 53
+- lab-equipments -> lab-equipment: 5
+- lab-glassware -> glass-plasticware: 43
+- meters-and-timers -> lab-equipment: 8
+- milk-testing-meter-and-glass-wire-others -> glass-plasticware: 4
+- multi-para-meter-az86031 -> water-soil-testing: 1
+- personal-scale -> weighing: 4
+- ph-paper -> consumables-test-kits: 1
+- physics-lab-materials -> education-kits: 59
+- portable-hanging-scale-and-kitchen-scale -> weighing: 1
+- refractive-brix-abbe-digital-refractometer -> lab-equipment: 1
+- safety-equipment- -> safety: 15
+- surgical-instruments -> other: 1
+- temperature -> lab-equipment: 2
+- textile-lab-machinery -> textile-lab: 10
+- uncategorized- -> glass-plasticware: 1
+- uncategorized- -> weighing: 2
+- water-tasting-meter -> water-soil-testing: 1
+- wood-moisture-meter-md-814 -> lab-equipment: 1
+- wood-paper-grain-moisture-meter -> lab-equipment: 1
+- zeal-psychrometer -> lab-equipment: 1
