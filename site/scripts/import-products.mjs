@@ -121,6 +121,14 @@ const withImg = out.filter((p) => p.image).length;
 console.log(`Addresses shortened: ${notes.longSlug.length} (old links redirect). Names shortened: ${notes.longName.length}.`);
 console.log(`Images: ${withImg} image links saved in the database (not shown on the site yet).`);
 
+// Old category address -> the new category it maps to (most common choice among its products).
+// The website uses this file to redirect old /category/... links, so Google keeps the old ranking.
+{
+  const votes = {};
+  for (const p of out) if (p.oldCat) { votes[p.oldCat] ??= {}; votes[p.oldCat][p.category] = (votes[p.oldCat][p.category] ?? 0) + 1; }
+  const map = Object.fromEntries(Object.entries(votes).sort().map(([k, v]) => [k, Object.entries(v).sort((a, b) => b[1] - a[1])[0][0]]));
+  writeFileSync("data/category-redirects.json", JSON.stringify(map, null, 1));
+}
 mkdirSync("../import", { recursive: true });
 const rep = [`# Import report (${dry ? "dry run" : "imported"})`, "", `Rows: ${raw.length}. Products: ${out.length}.`, "", "## Products by new category", ...Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => `- ${k}: ${v}`),
   "", `## Went to "other" (${notes.other.length}). Check these and move them in the admin`, ...notes.other.map((x) => `- ${x}`),

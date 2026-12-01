@@ -43,3 +43,29 @@ visitor -> Cloudflare -> VPS nginx (Hestia, one new template) -> 127.0.0.1:37xx 
 - Policies are still marked draft (`POLICIES_APPROVED=false`), and the footer has no trade licence/BIN yet.
 - Back up `~/apps/st-data/st.db` (update.sh keeps the last 14 copies in `st-data/backups`). Consider Hostinger's paid daily backups ($6/month) because there is currently no automatic one for the whole server.
 - Hestia's admin panel is on the public IP (`:8083`). Consider limiting it by firewall to your own IP.
+
+---
+
+## Going live on the main domain directly (no staging subdomain), with no downtime
+
+The idea: put the new site on the VPS and test it there **while the DNS still points at the old Lovable site**. Visitors keep seeing the old site until the last step, which is one small DNS change.
+
+1. **Snapshot** the VPS in hPanel.
+2. **Install on the server** (as root), for the main domain that already exists in Hestia:
+   `DOMAIN=stinternationalbd.com bash /root/st-setup.sh`
+3. **HTTPS certificate that works before DNS moves** (a Let's Encrypt certificate cannot be issued yet, because the name still points at Lovable):
+   Cloudflare > `stinternationalbd.com` > SSL/TLS > **Origin Server** > Create Certificate (RSA, hostnames `stinternationalbd.com` and `*.stinternationalbd.com`, 15 years). Copy the certificate and the private key into Hestia > Web > `stinternationalbd.com` > Edit > SSL Support (certificate and key fields) > Save. Keep the private key private: never paste it in chat or commit it.
+4. **Test on the VPS while the live site stays on Lovable.** On your Windows PC, in PowerShell:
+   `curl.exe -k --resolve stinternationalbd.com:443:189.72.186.160 -s -o NUL -w "%{http_code}\n" https://stinternationalbd.com/en` should print `200`.
+   For a full browser test, add this line to `C:\Windows\System32\drivers\etc\hosts` (open Notepad as administrator): `189.72.186.160 stinternationalbd.com www.stinternationalbd.com`. The browser warns about the certificate (it is a Cloudflare origin certificate, only trusted through Cloudflare): that is expected, continue. **Remove that line when done.**
+   Check: home, Bangla, products with photos, a test order (cancel it in the admin afterwards), quote form, `/admin/login`, an old address such as `/product/<slug>` (should redirect to `/en/product/<slug>`).
+5. **Create the admin login** and, if you want, Telegram alerts (same as the staging steps).
+6. **Cloudflare SSL mode:** SSL/TLS > Overview > **Full (strict)**. Never "Flexible": that causes redirect loops.
+7. **The switch:** Cloudflare > DNS: edit the two `A` records (`@` and `www`) from `185.158.133.1` to `189.72.186.160` and turn **Proxied (orange cloud) on**. The change is live in about a minute.
+8. **Check from outside** (phone on mobile data): `https://stinternationalbd.com`, `/bn`, an old product link.
+9. **Rollback in about 2 minutes:** set the two `A` records back to `185.158.133.1` (the old Lovable site is untouched).
+
+After it is live: add and submit `https://stinternationalbd.com/sitemap.xml` in Google Search Console (the domain already has a Google verification record), set `POLICIES_APPROVED` to true once the policy pages are reviewed, and fill in the trade licence/BIN.
+
+### Old addresses
+Old links such as `/product/<slug>`, `/products`, `/about`, `/contact`, `/category/<old>` now redirect permanently (308) to the matching `/en/...` page, and old long product addresses redirect to their shortened version, so Google rankings and bookmarks carry over.
