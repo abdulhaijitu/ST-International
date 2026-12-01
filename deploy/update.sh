@@ -26,7 +26,7 @@ fi
 
 OLD="$(sudo -u "$HUSER" git -C "$APP" rev-parse HEAD)"
 sudo -u "$HUSER" git -C "$APP" fetch origin "$BRANCH"
-sudo -u "$HUSER" git -C "$APP" merge --ff-only "origin/$BRANCH"
+sudo -u "$HUSER" git -C "$APP" reset --hard "origin/$BRANCH"   # mirror of GitHub; drops stray local edits
 NEW="$(sudo -u "$HUSER" git -C "$APP" rev-parse HEAD)"
 [ "$OLD" = "$NEW" ] && echo "already up to date ($NEW), rebuilding anyway"
 

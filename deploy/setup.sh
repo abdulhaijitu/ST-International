@@ -91,8 +91,10 @@ fi
 # ---------- 4. code, database, build (as the normal user, never as root) ----------
 say "Code"
 if [ -d "$APP/.git" ]; then
+  # the checkout on the server is a mirror of GitHub: drop any local edits (a failed build can leave some,
+  # because Next.js rewrites package.json when it installs missing type packages)
   sudo -u "$HUSER" git -C "$APP" fetch origin "$BRANCH"
-  sudo -u "$HUSER" git -C "$APP" merge --ff-only "origin/$BRANCH"
+  sudo -u "$HUSER" git -C "$APP" reset --hard "origin/$BRANCH"
 else
   sudo -u "$HUSER" git clone --branch "$BRANCH" "$REPO" "$APP"
 fi
