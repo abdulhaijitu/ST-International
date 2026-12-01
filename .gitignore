@@ -1,0 +1,25 @@
+# dependencies and build output
+node_modules/
+.next/
+out/
+
+# the live database holds customer orders, phone numbers and admin logins: never commit it or its backups
+*.db
+*.db-wal
+*.db-shm
+*.db.*
+st.db.before-import
+site/data/inbox/
+
+# secrets and local settings
+.env
+.env.*
+!.env.example
+.claude/
+
+# editor / OS noise
+.DS_Store
+Thumbs.db
+*.log
+*.tsbuildinfo
+next-env.d.ts
