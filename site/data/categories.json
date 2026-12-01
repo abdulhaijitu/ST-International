@@ -1,0 +1,62 @@
+[
+  {
+    "slug": "lab-equipment",
+    "en": "Lab equipment",
+    "bn": "ল্যাব যন্ত্রপাতি",
+    "hint": "Autoclave, Refractometer, Melting Point"
+  },
+  {
+    "slug": "glass-plasticware",
+    "en": "Glass & plasticware",
+    "bn": "কাচ ও প্লাস্টিকওয়্যার",
+    "hint": "Beaker, Cuvette, Test tube"
+  },
+  {
+    "slug": "weighing",
+    "en": "Weighing",
+    "bn": "ওজন মাপার যন্ত্র",
+    "hint": "Analytical, Precision, Floor scale"
+  },
+  {
+    "slug": "water-soil-testing",
+    "en": "Water & soil testing",
+    "bn": "পানি ও মাটি পরীক্ষা",
+    "hint": "TDS, pH, Multi-parameter, Soil probe"
+  },
+  {
+    "slug": "textile-lab",
+    "en": "Textile lab",
+    "bn": "টেক্সটাইল ল্যাব",
+    "hint": "GSM cutter, Fabric testing"
+  },
+  {
+    "slug": "civil-soil-testing",
+    "en": "Civil & soil testing",
+    "bn": "নির্মাণ ও সয়েল টেস্ট",
+    "hint": "Civil, Soil, Concrete"
+  },
+  {
+    "slug": "safety",
+    "en": "Safety",
+    "bn": "নিরাপত্তা সরঞ্জাম",
+    "hint": "Health & Safety"
+  },
+  {
+    "slug": "education-kits",
+    "en": "Education kits",
+    "bn": "শিক্ষা উপকরণ",
+    "hint": "Physics, Chemistry, Biology kits"
+  },
+  {
+    "slug": "consumables-test-kits",
+    "en": "Consumables & test kits",
+    "bn": "কনজিউমেবলস ও টেস্ট কিট",
+    "hint": "Filter paper, pH paper, test kits"
+  },
+  {
+    "slug": "other",
+    "en": "Other equipment",
+    "bn": "অন্যান্য",
+    "hint": "Medical, furniture and everything else"
+  }
+]

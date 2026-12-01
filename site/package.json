@@ -1,0 +1,25 @@
+{
+  "name": "st-international-site",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3100",
+    "build": "next build",
+    "start": "next start -p 3100",
+    "report": "node scripts/report.mjs",
+    "db:reset": "node -e \"require('fs').rmSync('data/st.db*'.replace('*',''),{force:true});['-wal','-shm'].forEach(x=>require('fs').rmSync('data/st.db'+x,{force:true}));console.log('database deleted; it is re-created from data/*.json on next start')\"",
+    "admin:create": "node scripts/admin-user.mjs",
+    "import": "node scripts/import-products.mjs"
+  },
+  "dependencies": {
+    "next": "^15.5.29",
+    "nodemailer": "^10.6.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/nodemailer": "^8.0.2",
+    "@types/react": "^19.3.3",
+    "typescript": "^5.9.3"
+  }
+}
