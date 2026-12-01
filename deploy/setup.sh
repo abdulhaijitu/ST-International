@@ -107,7 +107,7 @@ else
 fi
 
 say "Install and build (a few minutes)"
-run_as_user "npm ci --no-audit --no-fund && npm run build" | tail -5
+run_as_user "npm ci --include=dev --no-audit --no-fund && npm run build" | tail -5
 
 # ---------- 5. systemd service ----------
 say "Service"

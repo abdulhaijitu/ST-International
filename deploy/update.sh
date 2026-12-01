@@ -31,7 +31,7 @@ NEW="$(sudo -u "$HUSER" git -C "$APP" rev-parse HEAD)"
 [ "$OLD" = "$NEW" ] && echo "already up to date ($NEW), rebuilding anyway"
 
 run_as_user() { sudo -u "$HUSER" -H env "PATH=$NODE_BIN:/usr/bin:/bin" NODE_OPTIONS=--max-old-space-size=2048 nice -n 10 bash -c "set -a; . '$ENVFILE'; set +a; cd '$APP/site'; $*"; }
-if ! run_as_user "npm ci --no-audit --no-fund && npm run build" | tail -3; then
+if ! run_as_user "npm ci --include=dev --no-audit --no-fund && npm run build" | tail -3; then
   echo "build failed: going back to $OLD"; sudo -u "$HUSER" git -C "$APP" reset --hard "$OLD"; exit 1
 fi
 systemctl restart st-site
@@ -41,6 +41,6 @@ for i in $(seq 1 20); do
 done
 echo "the new version did not answer: rolling back to $OLD"
 sudo -u "$HUSER" git -C "$APP" reset --hard "$OLD"
-run_as_user "npm ci --no-audit --no-fund && npm run build" | tail -2
+run_as_user "npm ci --include=dev --no-audit --no-fund && npm run build" | tail -2
 systemctl restart st-site
 exit 1
