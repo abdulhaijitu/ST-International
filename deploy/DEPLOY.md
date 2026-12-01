@@ -69,3 +69,15 @@ After it is live: add and submit `https://stinternationalbd.com/sitemap.xml` in 
 
 ### Old addresses
 Old links such as `/product/<slug>`, `/products`, `/about`, `/contact`, `/category/<old>` now redirect permanently (308) to the matching `/en/...` page, and old long product addresses redirect to their shortened version, so Google rankings and bookmarks carry over.
+
+---
+
+## What was actually done on the server (2026-12-02)
+
+- Snapshot taken in hPanel first (it expires after about a day; the first automatic weekly backup only appears after 2026-12-07).
+- This Hestia runs **nginx in front of Apache** (`WEB_SYSTEM=apache2`). The site is attached with Hestia's **proxy template** (`st-node`, built from Hestia's default proxy template), applied with `v-change-web-domain-proxy-tpl user stinternationalbd.com st-node`. To undo it: `v-change-web-domain-proxy-tpl user stinternationalbd.com default`.
+- App: systemd service `st-site` on `127.0.0.1:3711` (Node 24 in `/opt/node-v24.19.0`), code in `/home/user/apps/st-site`, database `/home/user/apps/st-data/st.db`, settings `/home/user/apps/st-site.env`.
+- Certificate: the private key was made **on the server** (`/root/stssl`), only the public CSR went to Cloudflare, and the Cloudflare Origin Certificate (valid to 2041, `stinternationalbd.com` and `*.stinternationalbd.com`) was installed with `v-add-web-domain-ssl`. Cloudflare SSL mode is **Full (strict)**, "Always Use HTTPS" is on, HSTS is deliberately off.
+- DNS: `@` and `www` `A` records changed from `185.158.133.1` (Lovable) to `189.72.186.160`, **Proxied**. **Rollback:** put both back to `185.158.133.1` (the Lovable project was not touched). Old TTL was 1 hour, so allow up to an hour for everyone to see a rollback.
+- Two things went wrong on the way and are fixed in the scripts: `npm ci` skipped the TypeScript types because `NODE_ENV=production` (now `--include=dev`), and Next.js had rewritten `package.json` on the server after the failed build (deploys now `git reset --hard origin/main`).
+- Not done on purpose: the admin login (its password must be chosen by the owner: `bash /home/user/apps/st-site/deploy/admin.sh you@example.com`), alert channels (edit `st-site.env`, then `systemctl restart st-site`), a scheduled database backup.
