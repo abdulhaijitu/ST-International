@@ -97,7 +97,7 @@ else
   sudo -u "$HUSER" git clone --branch "$BRANCH" "$REPO" "$APP"
 fi
 
-run_as_user() { sudo -u "$HUSER" -H env "PATH=$NODE_BIN:/usr/bin:/bin" bash -c "set -a; . '$ENVFILE'; set +a; cd '$APP/site'; $*"; }
+run_as_user() { sudo -u "$HUSER" -H env "PATH=$NODE_BIN:/usr/bin:/bin" NODE_OPTIONS=--max-old-space-size=2048 nice -n 10 bash -c "set -a; . '$ENVFILE'; set +a; cd '$APP/site'; $*"; }
 
 say "Catalogue database"
 if [ "$IMPORT_CATALOGUE" = "yes" ] && [ ! -f "$DATA/st.db" ]; then
@@ -143,16 +143,18 @@ done
 # ---------- 6. Hestia template: proxy this one domain to the app ----------
 if [ "$APPLY_TEMPLATE" = "yes" ]; then
   say "Web server template for $DOMAIN"
-  # This script only handles Hestia's "nginx + php-fpm" mode. With nginx in front of Apache the proxy
-  # template is a different thing, so stop instead of guessing.
+  # Two Hestia layouts exist:
+  #  - "nginx": nginx serves the domain itself (web template, v-change-web-domain-tpl)
+  #  - "apache2": nginx is a front proxy to Apache (proxy template, v-change-web-domain-proxy-tpl). This server uses this one.
   # shellcheck disable=SC1091
   WEB_SYSTEM="$(. /usr/local/hestia/conf/hestia.conf 2>/dev/null; echo "${WEB_SYSTEM:-unknown}")"
-  [ "$WEB_SYSTEM" = "nginx" ] || die "Hestia web system is '$WEB_SYSTEM', not plain nginx. The app is running on 127.0.0.1:$PORT but the web server was not changed; ask for help before continuing."
-  TDIR=""
-  for d in /usr/local/hestia/data/templates/web/nginx/php-fpm /usr/local/hestia/data/templates/web/nginx; do
-    [ -f "$d/default.tpl" ] && [ -f "$d/default.stpl" ] && { TDIR="$d"; break; }
-  done
-  [ -n "$TDIR" ] || die "could not find Hestia's default nginx templates; not changing the web server"
+  case "$WEB_SYSTEM" in
+    nginx)   TDIR=/usr/local/hestia/data/templates/web/nginx/php-fpm; TPLKEY=TPL;   CHANGE=v-change-web-domain-tpl ;;
+    apache2) TDIR=/usr/local/hestia/data/templates/web/nginx;         TPLKEY=PROXY; CHANGE=v-change-web-domain-proxy-tpl ;;
+    *) die "Unknown Hestia web system '$WEB_SYSTEM'. The app is running on 127.0.0.1:$PORT but the web server was not changed." ;;
+  esac
+  [ -f "$TDIR/default.tpl" ] && [ -f "$TDIR/default.stpl" ] || die "Hestia's default templates are not in $TDIR; not changing the web server"
+  echo "web system: $WEB_SYSTEM (templates in $TDIR)"
 
   PROXY="$(cat <<EOF
     location / {
@@ -177,13 +179,14 @@ EOF
   make_tpl "$TDIR/default.stpl" "$TDIR/st-node.stpl"
 
   nginx -t >/dev/null 2>&1 || die "nginx config is already invalid BEFORE my change; fix that first (nothing was changed)"
-  CURRENT="$(/usr/local/hestia/bin/v-list-web-domain "$HUSER" "$DOMAIN" json | grep -o '"TPL": *"[^"]*"' | cut -d'"' -f4 || true)"
+  CURRENT="$(/usr/local/hestia/bin/v-list-web-domain "$HUSER" "$DOMAIN" json | grep -o "\"$TPLKEY\": *\"[^\"]*\"" | cut -d'"' -f4 || true)"
   CURRENT="${CURRENT:-default}"
+  echo "current $TPLKEY template: $CURRENT"
   if [ "$CURRENT" != "st-node" ]; then
-    /usr/local/hestia/bin/v-change-web-domain-tpl "$HUSER" "$DOMAIN" st-node
+    /usr/local/hestia/bin/$CHANGE "$HUSER" "$DOMAIN" st-node
     if ! nginx -t >/dev/null 2>&1; then
       echo "nginx test failed after the change; putting the domain back on '$CURRENT'"
-      /usr/local/hestia/bin/v-change-web-domain-tpl "$HUSER" "$DOMAIN" "$CURRENT" || true
+      /usr/local/hestia/bin/$CHANGE "$HUSER" "$DOMAIN" "$CURRENT" || true
       nginx -t || true
       die "template not applied, original restored"
     fi
