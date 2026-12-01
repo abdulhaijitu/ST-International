@@ -81,3 +81,15 @@ Old links such as `/product/<slug>`, `/products`, `/about`, `/contact`, `/catego
 - DNS: `@` and `www` `A` records changed from `185.158.133.1` (Lovable) to `189.72.186.160`, **Proxied**. **Rollback:** put both back to `185.158.133.1` (the Lovable project was not touched). Old TTL was 1 hour, so allow up to an hour for everyone to see a rollback.
 - Two things went wrong on the way and are fixed in the scripts: `npm ci` skipped the TypeScript types because `NODE_ENV=production` (now `--include=dev`), and Next.js had rewritten `package.json` on the server after the failed build (deploys now `git reset --hard origin/main`).
 - Not done on purpose: the admin login (its password must be chosen by the owner: `bash /home/user/apps/st-site/deploy/admin.sh you@example.com`), alert channels (edit `st-site.env`, then `systemctl restart st-site`), a scheduled database backup.
+
+### Finishing the setup on the server (admin login and alerts)
+
+Open hPanel > VPS > Web console, then:
+
+```bash
+sudo -u user git -C /home/user/apps/st-site pull --ff-only
+bash /home/user/apps/st-site/deploy/admin.sh you@example.com     # asks for your new admin password (hidden)
+bash /home/user/apps/st-site/deploy/alerts.sh                     # guides you through Telegram (token hidden)
+```
+
+`alerts.sh` checks the bot token, finds your chat number itself once you press Start in Telegram, saves only the two Telegram lines in `st-site.env` (keeping a dated backup copy), restarts the site and sends you a test message. Then press "Send a test alert" in the admin (Alerts page) to confirm the admin side too.
