@@ -16,19 +16,21 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   };
 }
 
-const ADDR_EN = "Mamun Mansion, 52/2, Toyenbee Circular Road, Hatkhola, Tikatuli, Dhaka-1203, Bangladesh";
+// The office, as pinned by the owner on Google Maps
+const GEO = { lat: 23.721613484169392, lng: 90.41979601809055 };
 const tel = (n: string) => `tel:+88${n.replace(/-/g, "")}`;
 
 export default async function Contact({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
-  const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDR_EN)}`;
-  // Google's keyless embed; it finds the place from the address text
-  const embed = `https://www.google.com/maps?q=${encodeURIComponent(ADDR_EN)}&hl=${lang}&z=17&output=embed`;
+  const map = `https://www.google.com/maps/search/?api=1&query=${GEO.lat},${GEO.lng}`;
+  // Google's keyless embed; centred on the office pin
+  const embed = `https://www.google.com/maps?q=${GEO.lat},${GEO.lng}&hl=${lang}&z=17&output=embed`;
   const ld = {
     "@context": "https://schema.org", "@type": "ContactPage", url: `${SITE}/${lang}/contact`, name: t(lang, "contactTitle"),
     mainEntity: { "@type": "Organization", name: "ST International", email: EMAIL, telephone: ["+8801715575665", "+8801713297170"],
       address: { "@type": "PostalAddress", streetAddress: "Mamun Mansion, 52/2, Toyenbee Circular Road, Hatkhola, Tikatuli", addressLocality: "Dhaka", postalCode: "1203", addressCountry: "BD" },
+      geo: { "@type": "GeoCoordinates", latitude: GEO.lat, longitude: GEO.lng },
       openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"], opens: "09:00", closes: "18:00" }] },
   };
   return (
