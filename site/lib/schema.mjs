@@ -49,6 +49,16 @@ function upgradeProducts(db) {
   }
 }
 
+// Adds columns that newer versions need. Safe to run every start and from several processes at once.
+function addColumns(db, table, cols) {
+  const have = new Set(db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name));
+  for (const [name, def] of cols) {
+    if (have.has(name)) continue;
+    try { db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${def}`); }
+    catch (e) { if (!String(e.message).includes("duplicate column")) throw e; }
+  }
+}
+
 export function openDatabase(file) {
   mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
@@ -56,5 +66,10 @@ export function openDatabase(file) {
   const hasProducts = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='products'").get();
   if (hasProducts) upgradeProducts(db);
   db.exec(TABLES);
+  // staff roles (existing logins become owners, as they had full access before)
+  addColumns(db, "admin_users", [["name", "TEXT NOT NULL DEFAULT ''"], ["role", "TEXT NOT NULL DEFAULT 'owner'"], ["active", "INTEGER NOT NULL DEFAULT 1"]]);
+  // who entered an order or quote: 'web' = the customer on the site, 'admin' = staff in the panel
+  addColumns(db, "orders", [["source", "TEXT NOT NULL DEFAULT 'web'"], ["created_by", "TEXT"]]);
+  addColumns(db, "quotes", [["source", "TEXT NOT NULL DEFAULT 'web'"], ["created_by", "TEXT"]]);
   return db;
 }

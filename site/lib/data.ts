@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import { db, tx } from "./db";
+import { rankProducts } from "./search";
 
 export type Product = {
   slug: string; name: string; brand?: string; model?: string; sku: string; category: string;
@@ -45,10 +46,11 @@ export async function getCategory(slug: string): Promise<Category | undefined> {
 
 export type Query = { q?: string; cat?: string; min?: number; max?: number; stock?: boolean; sort?: string };
 export async function searchProducts(f: Query): Promise<Product[]> {
-  const q = f.q?.trim().toLowerCase();
-  let r = (await allProducts()).filter((p) => {
+  const q = f.q?.trim();
+  // with a search term the list comes back best match first (see lib/search.ts)
+  const base = q ? rankProducts(await allProducts(), await allCategories(), q) : await allProducts();
+  let r = base.filter((p) => {
     if (f.cat && p.category !== f.cat) return false;
-    if (q && !`${p.name} ${p.brand ?? ""} ${p.model ?? ""} ${p.sku}`.toLowerCase().includes(q)) return false;
     if (f.min != null && (p.price ?? 0) < f.min) return false;
     if (f.max != null && (p.price ?? Infinity) > f.max) return false;
     if (f.stock && p.stock != null && p.stock <= 0) return false;

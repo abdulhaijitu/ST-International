@@ -23,6 +23,9 @@ export default function ProductForm({ p, cats }: { p?: AdminProduct; cats: { slu
           <label><input type="checkbox" name="featured" defaultChecked={p ? !!p.featured : false} /> Feature on the home page</label>
         </div>
       </div>
+      <label htmlFor="imageUrl">Photo link (https://…). Leave empty for no photo</label><input id="imageUrl" name="imageUrl" type="url" defaultValue={p?.image_url ?? ""} placeholder="https://" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {p?.image_url && <p><img className="thumb big" src={p.image_url} alt="Current photo" referrerPolicy="no-referrer" /></p>}
       <label htmlFor="summary">Short description</label><textarea id="summary" name="summary" defaultValue={p?.summary} />
       <label htmlFor="description">Description (plain text, a blank line starts a new paragraph)</label><textarea id="description" name="description" style={{ minHeight: 160 }} defaultValue={p?.description} />
       <label htmlFor="specs">Specifications, one per line as “Name: value”</label><textarea id="specs" name="specs" style={{ minHeight: 130 }} defaultValue={specs} />

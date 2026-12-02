@@ -45,3 +45,24 @@ button.link{background:none;color:#cfe5dc;padding:9px 12px;border-radius:8px;wid
 .muted{color:#5d6a65;font-size:13px}
 .login{max-width:380px;margin:12vh auto;background:#fff;border:1px solid #dde4e0;border-radius:14px;padding:26px}
 @media(max-width:860px){.shell{grid-template-columns:1fr}.side{position:static;height:auto}.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.main{padding:18px}.t{display:block;overflow-x:auto}}
+
+/* a link styled as a button: ".adm a" would otherwise paint its text the same green as its background */
+.adm a.btn{color:#fff}
+.adm a.btn:hover{text-decoration:none;background:#0a3f31}
+.adm a.btn.ghost{color:#0f5a45;border:1px solid #0f5a45}
+.thumb{width:48px;height:48px;border-radius:8px;border:1px solid #dde4e0;background:#fff;object-fit:contain;display:block;flex:none}
+.thumb.none{display:grid;place-items:center;font-size:10px;color:#8a958f;text-align:center;line-height:1.1;background:#f3f5f4}
+.thumb.big{width:120px;height:120px}
+.picker{list-style:none;margin:6px 0 0;padding:0;border:1px solid #dde4e0;border-radius:10px;overflow:hidden}
+.picker li+li{border-top:1px solid #eef1ef}
+.picker button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-radius:0;font-weight:500;color:#18201d}
+.picker button:hover{background:#e6f0ec}
+.picker button span{flex:1}
+input.num{width:110px}
+.t td input:not([type=checkbox]):not(.num),.t td select{min-width:120px}
+.side .who{line-height:1.5}
+/* password field with a show/hide eye */
+.pw{position:relative;display:block;flex:1;min-width:150px}
+.pw input{padding-right:42px}
+.pw button{position:absolute;right:3px;top:50%;transform:translateY(-50%);background:none;color:#5d6a65;padding:6px 8px;display:grid;place-items:center;border-radius:6px}
+.pw button:hover{color:#0f5a45;background:#e6f0ec}

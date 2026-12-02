@@ -2,6 +2,7 @@ import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypt
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db, tx } from "./db";
+import { can, type Perm } from "./roles";
 
 // ---------- passwords and sessions ----------
 export function hashPassword(pw: string): string {
@@ -26,7 +27,7 @@ export function lockedOut(key: string) { const f = fails.get(key); return !!f &&
 
 export async function login(email: string, password: string, key: string): Promise<"ok" | "bad" | "locked"> {
   if (lockedOut(key)) return "locked";
-  const u = db().prepare("SELECT id, pass_hash FROM admin_users WHERE email = ?").get(email.trim().toLowerCase()) as { id: number; pass_hash: string } | undefined;
+  const u = db().prepare("SELECT id, pass_hash FROM admin_users WHERE email = ? AND active = 1").get(email.trim().toLowerCase()) as { id: number; pass_hash: string } | undefined;
   // always run a hash so timing does not reveal whether the email exists
   const ok = u ? verifyPassword(password, u.pass_hash) : (verifyPassword(password, "scrypt$00$00"), false);
   if (!ok || !u) {
@@ -48,15 +49,24 @@ export async function logout() {
   if (t) db().prepare("DELETE FROM admin_sessions WHERE token_hash = ?").run(sha(t));
   c.delete({ name: COOKIE, path: "/admin" });
 }
-export async function currentAdmin(): Promise<{ id: number; email: string } | null> {
+export type Admin = { id: number; email: string; name: string; role: string };
+export async function currentAdmin(): Promise<Admin | null> {
   const t = (await cookies()).get(COOKIE)?.value;
   if (!t) return null;
-  const r = db().prepare("SELECT u.id, u.email FROM admin_sessions s JOIN admin_users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?").get(sha(t), new Date().toISOString()) as { id: number; email: string } | undefined;
+  const r = db().prepare("SELECT u.id, u.email, u.name, u.role FROM admin_sessions s JOIN admin_users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ? AND u.active = 1").get(sha(t), new Date().toISOString()) as Admin | undefined;
   return r ?? null;
 }
 export async function requireAdmin() {
   const a = await currentAdmin();
   if (!a) redirect("/admin/login");
+  return a;
+}
+
+// Use on every admin page and in every action: signed in AND allowed. The role is read from the
+// database on each request, so a role change or a switched-off login takes effect at once.
+export async function requirePerm(perm: Perm) {
+  const a = await requireAdmin();
+  if (!can(a.role, perm)) redirect("/admin?denied=1");
   return a;
 }
 
@@ -68,7 +78,7 @@ export const LEAD_STATUSES = ["new", "contacted", "quoted", "closed"] as const;
 const one = <T,>(sql: string, ...a: (string | number)[]) => db().prepare(sql).get(...a) as T | undefined;
 const all = <T,>(sql: string, ...a: (string | number)[]) => db().prepare(sql).all(...a) as T[];
 
-export type OrderRow = { id: number; order_no: string; created_at: string; status: string; name: string; phone: string; email: string | null; address: string; district: string; note: string | null; subtotal: number; payment: string };
+export type OrderRow = { id: number; order_no: string; created_at: string; status: string; name: string; phone: string; email: string | null; address: string; district: string; note: string | null; subtotal: number; payment: string; source: string; created_by: string | null };
 export type ItemRow = { slug: string; name: string; sku: string; unit: number; qty: number };
 
 export function dashboard() {
@@ -106,7 +116,7 @@ export function setOrderStatus(id: number, status: string): "ok" | "invalid" | "
     return "ok" as const;
   });
 }
-export type QuoteRow = { id: number; created_at: string; status: string; item: string; org: string; phone: string; email: string | null; note: string | null; lang: string | null };
+export type QuoteRow = { id: number; created_at: string; status: string; item: string; org: string; phone: string; email: string | null; note: string | null; lang: string | null; source: string; created_by: string | null };
 export type MessageRow = { id: number; created_at: string; status: string; name: string; phone: string; email: string | null; message: string; lang: string | null };
 export const listQuotes = () => all<QuoteRow>("SELECT * FROM quotes ORDER BY id DESC LIMIT 200");
 export const listMessages = () => all<MessageRow>("SELECT * FROM messages ORDER BY id DESC LIMIT 200");
@@ -115,7 +125,7 @@ export function setLeadStatus(table: "quotes" | "messages", id: number, status: 
   db().prepare(`UPDATE ${table} SET status = ? WHERE id = ?`).run(status, id);
 }
 
-export type AdminProduct = { slug: string; name: string; brand: string | null; model: string | null; sku: string; category: string; price: number | null; compare_price: number | null; stock: number | null; summary: string; description: string; featured: number; specs: string; active: number };
+export type AdminProduct = { slug: string; name: string; brand: string | null; model: string | null; sku: string; category: string; price: number | null; compare_price: number | null; stock: number | null; summary: string; description: string; featured: number; specs: string; active: number; image_url: string | null };
 export const adminProducts = (q?: string) => {
   const like = `%${(q ?? "").trim()}%`;
   return all<AdminProduct>("SELECT * FROM products WHERE name LIKE ? OR sku LIKE ? OR COALESCE(brand,'') LIKE ? OR COALESCE(model,'') LIKE ? ORDER BY rowid DESC LIMIT 200", like, like, like, like);
@@ -124,7 +134,7 @@ export const adminProduct = (slug: string) => one<AdminProduct>("SELECT * FROM p
 export const adminCategories = () => all<{ slug: string; en: string }>("SELECT slug, en FROM categories ORDER BY sort, slug");
 
 const slugify = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "product";
-export type ProductInput = { name: string; brand: string; model: string; sku: string; category: string; price: string; comparePrice: string; stock: string; summary: string; description: string; specs: string; active: boolean; featured: boolean };
+export type ProductInput = { name: string; brand: string; model: string; sku: string; category: string; price: string; comparePrice: string; stock: string; summary: string; description: string; specs: string; active: boolean; featured: boolean; imageUrl: string };
 const intOrNull = (v: string) => { const t = v.trim(); if (t === "") return null; const n = Number(t); return Number.isInteger(n) && n >= 0 ? n : NaN; };
 
 export function saveProduct(input: ProductInput, slug?: string): { ok: true; slug: string } | { ok: false; error: string } {
@@ -134,18 +144,20 @@ export function saveProduct(input: ProductInput, slug?: string): { ok: true; slu
   if (Number.isNaN(price) || Number.isNaN(compare) || Number.isNaN(stock)) return { ok: false, error: "Price, old price and stock must be whole numbers (or empty)." };
   if (compare != null && price != null && compare < price) return { ok: false, error: "Compare price must not be lower than the price." };
   if (!one("SELECT 1 FROM categories WHERE slug = ?", input.category)) return { ok: false, error: "Choose a category." };
+  const image = input.imageUrl.trim();
+  if (image && !/^https:\/\/\S+$/.test(image)) return { ok: false, error: "The photo link must start with https://" };
   const specs = input.specs.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const i = l.indexOf(":"); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : [l, ""]; });
   try {
     return tx((d) => {
       if (slug) {
-        d.prepare("UPDATE products SET name=?, brand=?, model=?, sku=?, category=?, price=?, compare_price=?, stock=?, summary=?, description=?, specs=?, active=?, featured=? WHERE slug=?")
-          .run(name, input.brand.trim() || null, input.model.trim() || null, sku, input.category, price, compare, stock, input.summary.trim(), input.description.trim(), JSON.stringify(specs), input.active ? 1 : 0, input.featured ? 1 : 0, slug);
+        d.prepare("UPDATE products SET name=?, brand=?, model=?, sku=?, category=?, price=?, compare_price=?, stock=?, summary=?, description=?, specs=?, active=?, featured=?, image_url=? WHERE slug=?")
+          .run(name, input.brand.trim() || null, input.model.trim() || null, sku, input.category, price, compare, stock, input.summary.trim(), input.description.trim(), JSON.stringify(specs), input.active ? 1 : 0, input.featured ? 1 : 0, image || null, slug);
         return { ok: true as const, slug };
       }
       let s = slugify(name), n = 2;
       while (d.prepare("SELECT 1 FROM products WHERE slug = ?").get(s)) s = `${slugify(name)}-${n++}`;
-      d.prepare("INSERT INTO products (slug,name,brand,model,sku,category,price,compare_price,stock,summary,description,specs,active,featured) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
-        .run(s, name, input.brand.trim() || null, input.model.trim() || null, sku, input.category, price, compare, stock, input.summary.trim(), input.description.trim(), JSON.stringify(specs), input.active ? 1 : 0, input.featured ? 1 : 0);
+      d.prepare("INSERT INTO products (slug,name,brand,model,sku,category,price,compare_price,stock,summary,description,specs,active,featured,image_url) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+        .run(s, name, input.brand.trim() || null, input.model.trim() || null, sku, input.category, price, compare, stock, input.summary.trim(), input.description.trim(), JSON.stringify(specs), input.active ? 1 : 0, input.featured ? 1 : 0, image || null);
       return { ok: true as const, slug: s };
     });
   } catch (e) {

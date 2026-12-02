@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLang, t } from "@/lib/i18n";
-import { allCategories, getCategory, searchProducts } from "@/lib/data";
+import { allCategories, allProducts, getCategory, searchProducts } from "@/lib/data";
 import ProductCard from "@/components/ProductCard";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
@@ -32,6 +32,9 @@ export default async function Products({ params, searchParams }: { params: Promi
   const items = await searchProducts({ q, cat, min: num(one(sp.min)), max: num(one(sp.max)), stock: one(sp.stock) === "1", sort });
   const cats = await allCategories();
   const active = await getCategory(cat ?? "");
+  // nothing matched: still offer some products to look at
+  const everything = items.length === 0 ? await allProducts() : [];
+  const suggested = [...everything.filter((p) => p.featured), ...everything.filter((p) => !p.featured)].slice(0, 6);
   return (
     <div className="wrap" style={{ padding: "24px 20px 56px" }}>
       <div className="crumb"><a href={`/${lang}`}>{t(lang, "home")}</a> › {active ? <><a href={`/${lang}/products`}>{t(lang, "products")}</a> › {active[lang]}</> : t(lang, "products")}</div>
@@ -65,7 +68,10 @@ export default async function Products({ params, searchParams }: { params: Promi
         <div>
           <p style={{ color: "var(--muted)", marginBottom: 14 }}>{items.length} {t(lang, "results")}{q ? ` · “${q}”` : ""}</p>
           {items.length === 0
-            ? <div className="empty"><p>{t(lang, "noResults")}</p><a className="btn a" href={`/${lang}/request-quote${q ? `?product=${encodeURIComponent(q)}` : ""}`}>{t(lang, "getQuote")}</a></div>
+            ? <>
+                <div className="empty"><p>{t(lang, "noResults")}</p><a className="btn a" href={`/${lang}/request-quote${q ? `?product=${encodeURIComponent(q)}` : ""}`}>{t(lang, "getQuote")}</a></div>
+                {suggested.length > 0 && <><h2 style={{ fontSize: 22, margin: "28px 0 14px" }}>{t(lang, "youMayLike")}</h2><div className="pgrid three">{suggested.map((p) => <ProductCard key={p.slug} p={p} lang={lang} />)}</div></>}
+              </>
             : <div className="pgrid three">{items.map((p) => <ProductCard key={p.slug} p={p} lang={lang} />)}</div>}
         </div>
       </div>

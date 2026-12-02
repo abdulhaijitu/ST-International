@@ -38,7 +38,7 @@ export function AnimatedTestimonials({
             const on = i === active;
             return (
               <motion.div
-                key={item.name}
+                key={i}
                 initial={false}
                 animate={{ opacity: on ? 1 : 0.6, scale: on ? 1 : 0.94, rotate: on ? 0 : tilts[i % tilts.length], zIndex: on ? n + 1 : n - i, y: on ? [0, -40, 0] : 0 }}
                 transition={{ duration: 0.4, ease: "easeInOut" }}

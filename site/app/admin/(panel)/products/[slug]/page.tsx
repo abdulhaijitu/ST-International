@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { adminCategories, adminProduct } from "@/lib/admin";
+import { adminCategories, adminProduct, requirePerm } from "@/lib/admin";
 import ProductForm from "@/components/ProductForm";
 
 export default async function EditProduct({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
+  await requirePerm("products.manage");
   const { slug } = await params;
   const sp = await searchParams;
   const p = adminProduct(slug);

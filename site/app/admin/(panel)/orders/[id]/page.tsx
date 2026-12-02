@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ORDER_STATUSES, getOrder } from "@/lib/admin";
+import { ORDER_STATUSES, getOrder, requirePerm } from "@/lib/admin";
+import { paymentLabel } from "@/lib/admin-manual";
+import { can } from "@/lib/roles";
 import { orderStatusAction } from "@/lib/admin-actions";
 import { taka } from "@/lib/i18n";
 
 export default async function OrderPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
+  const me = await requirePerm("orders.view");
   const { id } = await params;
   const sp = await searchParams;
   const r = getOrder(Number(id));
@@ -23,11 +26,11 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           <p><b>{o.name}</b><br /><a href={`tel:${o.phone}`}>{o.phone}</a>{o.email && <><br /><a href={`mailto:${o.email}`}>{o.email}</a></>}</p>
           <p>{o.address}<br />{o.district}</p>
           {o.note && <p className="muted">Note: {o.note}</p>}
-          <p className="muted">Placed {o.created_at} UTC · Payment: {o.payment === "cod" ? "cash on delivery" : o.payment}</p>
+          <p className="muted">Placed {o.created_at} UTC · Payment: {paymentLabel(o.payment)}{o.source === "admin" && <><br />Added in the admin panel{o.created_by ? ` by ${o.created_by}` : ""}</>}</p>
         </div>
         <div className="box">
           <h2 style={{ marginTop: 0 }}>Status</h2>
-          {closed ? <p className="muted">This order is cancelled and its stock was returned.</p> : (
+          {closed ? <p className="muted">This order is cancelled and its stock was returned.</p> : !can(me.role, "orders.manage") ? <p className="muted">Your role can view orders but not change them.</p> : (
             <form action={orderStatusAction}>
               <input type="hidden" name="id" value={o.id} />
               <label htmlFor="status">Change status</label>

@@ -7,6 +7,8 @@ import LangSwitch from "./LangSwitch";
 import { CartLink } from "./CartBits";
 import BackToTop from "./BackToTop";
 import MobileDock from "./MobileDock";
+import SearchBox from "./SearchBox";
+import CategoryMenu from "./CategoryMenu";
 import { WordmarkFooter } from "./ui/wordmark-footer";
 
 export async function Header({ lang }: { lang: Lang }) {
@@ -21,10 +23,7 @@ export async function Header({ lang }: { lang: Lang }) {
       <header>
         <div className="wrap hd">
           <Link className="logo" href={`/${lang}`} aria-label="ST International"><Image src="/logo.webp" alt="ST International" width={118} height={57} priority /></Link>
-          <form className="search" action={`/${lang}/products`} role="search">
-            <input name="q" placeholder={t(lang, "searchPh")} aria-label={t(lang, "search")} />
-            <button type="submit">{t(lang, "search")}</button>
-          </form>
+          <SearchBox lang={lang} />
           <nav aria-label="Main">
             <Suspense fallback={null}><LangSwitch lang={lang} /></Suspense>
             <Link className="hide" href={`/${lang}/about`}>{t(lang, "about")}</Link>
@@ -33,10 +32,7 @@ export async function Header({ lang }: { lang: Lang }) {
             <Link className="cta-sm" href={`/${lang}/request-quote`}>{t(lang, "getQuote")}</Link>
           </nav>
         </div>
-        <div className="cats-bar"><div className="wrap">
-          <Link href={`/${lang}/products`}>{t(lang, "allProducts")}</Link>
-          {cats.map((c) => <Link key={c.slug} href={`/${lang}/products?cat=${c.slug}`}>{c[lang]}</Link>)}
-        </div></div>
+        <Suspense fallback={<div className="cbar" />}><CategoryMenu lang={lang} cats={cats.map((x) => ({ slug: x.slug, en: x.en, bn: x.bn, hint: x.hint }))} /></Suspense>
       </header>
     </>
   );

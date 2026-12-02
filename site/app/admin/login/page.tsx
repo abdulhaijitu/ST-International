@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { currentAdmin } from "@/lib/admin";
+import PasswordInput from "@/components/PasswordInput";
 import { loginAction } from "@/lib/admin-actions";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
       <label htmlFor="email">Email</label>
       <input id="email" name="email" type="email" autoComplete="username" required />
       <label htmlFor="password">Password</label>
-      <input id="password" name="password" type="password" autoComplete="current-password" required />
+      <PasswordInput id="password" name="password" autoComplete="current-password" required />
       <p><button type="submit" style={{ width: "100%", marginTop: 16 }}>Sign in</button></p>
     </form>
   );

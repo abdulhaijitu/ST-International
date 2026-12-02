@@ -1,7 +1,9 @@
 import { channels, recentNotifications } from "@/lib/notify";
 import { testAlertAction } from "@/lib/admin-actions";
+import { requirePerm } from "@/lib/admin";
 
 export default async function Alerts({ searchParams }: { searchParams: Promise<{ sent?: string }> }) {
+  await requirePerm("alerts.manage");
   const { sent } = await searchParams;
   const ch = channels();
   const rows = recentNotifications(30);
