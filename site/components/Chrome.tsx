@@ -57,6 +57,7 @@ export async function Footer({ lang }: { lang: Lang }) {
           { title: t(lang, "company"), links: [{ label: t(lang, "about"), href: `/${lang}/about` }, { label: t(lang, "contactUs"), href: `/${lang}/contact` }, { label: t(lang, "quotePageTitle"), href: `/${lang}/request-quote` }] },
           { title: t(lang, "contact"), links: [{ label: PHONE, href: tel }, { label: "01713-297170", href: "tel:+8801713297170" }, { label: "WhatsApp", href: `https://wa.me/${WHATSAPP}` }, { label: EMAIL, href: `mailto:${EMAIL}` }] },
         ]}
+        credit={{ prefix: t(lang, "credit"), label: "Creation Tech", href: "https://creationtechbd.com/" }}
         legalLinks={[
           { label: t(lang, "privacy"), href: `/${lang}/privacy-policy` },
           { label: t(lang, "terms"), href: `/${lang}/terms-conditions` },

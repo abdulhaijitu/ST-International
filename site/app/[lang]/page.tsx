@@ -5,7 +5,8 @@ import { isLang, t } from "@/lib/i18n";
 import { allCategories, allProducts, EMAIL, PHONE, SITE } from "@/lib/data";
 import ProductCard from "@/components/ProductCard";
 import { PhotoDeck } from "@/components/ui/photo-deck";
-import QuoteForm from "@/components/QuoteForm";
+import { AnimatedTestimonials } from "@/components/ui/animated-testimonials";
+import { TESTIMONIALS } from "@/data/people";
 
 const alt = (path: string) => ({
   canonical: `/en${path}`.replace("/en", ""),
@@ -58,21 +59,13 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               <h1>{t(lang, "h1a")}{" "}<br />{t(lang, "h1b")}</h1>
               <p>{t(lang, "heroP")}</p>
               <div className="btns">
-                <Link className="btn a" href="#quote">{t(lang, "requestQuote")}</Link>
+                <Link className="btn a" href={`/${lang}/request-quote`}>{t(lang, "requestQuote")}</Link>
                 <Link className="btn o" href={`/${lang}/products`}>{t(lang, "browse")}</Link>
               </div>
             </div>
           }
         />
       </div></div>
-
-      <section className="qsec" id="quote"><div className="wrap">
-        <div className="qcard">
-          <h2>{t(lang, "quickQuote")}</h2>
-          <p>{t(lang, "quickQuoteP")}</p>
-          <QuoteForm lang={lang} compact />
-        </div>
-      </div></section>
 
       <section><div className="wrap">
         <div className="sh"><div><h2>{t(lang, "byCategory")}</h2></div><Link href={`/${lang}/products`}>{t(lang, "viewAll")}</Link></div>
@@ -89,6 +82,18 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <div className="sh"><div><h2>{t(lang, "popular")}</h2></div><Link href={`/${lang}/products`}>{t(lang, "viewAll")}</Link></div>
         <div className="pgrid">{featured.map((p) => <ProductCard key={p.slug} p={p} lang={lang} />)}</div>
       </div></section>
+
+      {TESTIMONIALS.length > 0 && (
+        <section style={{ paddingTop: 0 }}><div className="wrap">
+          <div className="sh"><div><h2>{t(lang, "testimonials")}</h2></div></div>
+          <AnimatedTestimonials
+            autoplay
+            prevLabel={t(lang, "prevQuote")}
+            nextLabel={t(lang, "nextQuote")}
+            testimonials={TESTIMONIALS.map((x) => ({ name: x.name, designation: x.designation[lang], quote: x.quote[lang], src: x.photo }))}
+          />
+        </div></section>
+      )}
 
       <section style={{ background: "#fff", borderTop: "1px solid var(--line)" }}><div className="wrap">
         <div className="sh"><div><h2>{t(lang, "howTitle")}</h2></div></div>

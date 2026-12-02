@@ -21,9 +21,11 @@ export interface WordmarkFooterProps extends React.HTMLAttributes<HTMLElement> {
   navLabel?: string;
   columns: FooterColumn[];
   legalLinks?: FooterLink[];
+  /** A small credit line under the copyright row, e.g. who built the site. */
+  credit?: { prefix: string; label: string; href: string };
 }
 
-export function WordmarkFooter({ name, year, brand, description, navLabel = "Footer", columns, legalLinks = [], className, ...props }: WordmarkFooterProps) {
+export function WordmarkFooter({ name, year, brand, description, navLabel = "Footer", columns, legalLinks = [], credit, className, ...props }: WordmarkFooterProps) {
   return (
     <footer className={cn("relative overflow-hidden bg-background text-foreground", className)} {...props}>
       <div className="mx-auto grid w-full max-w-[1200px] gap-12 px-5 pt-14 pb-10 max-md:gap-6 max-md:pt-10 max-md:pb-6 md:grid-cols-12">
@@ -73,6 +75,12 @@ export function WordmarkFooter({ name, year, brand, description, navLabel = "Foo
           </span>
         )}
       </div>
+      {credit && (
+        <p className="mx-auto mt-0 mb-0 w-full max-w-[1200px] px-5 pb-4 text-[13px] text-muted-foreground">
+          {credit.prefix}{" "}
+          <a href={credit.href} target="_blank" rel="noopener" className={cn("font-semibold text-foreground underline-offset-4 hover:underline", tap)}>{credit.label}</a>
+        </p>
+      )}
       {/* the name, set large and fading into the background */}
       <p
         aria-hidden="true"

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLang, t } from "@/lib/i18n";
 import { EMAIL, PHONE, SITE, WHATSAPP } from "@/lib/data";
+import { AnimatedText } from "@/components/ui/animated-text";
 import ContactForm from "@/components/ContactForm";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -33,7 +34,7 @@ export default async function Contact({ params }: { params: Promise<{ lang: stri
   return (
     <div className="wrap" style={{ padding: "32px 20px 64px" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-      <h1 style={{ fontSize: 34, marginBottom: 6 }}>{t(lang, "contactUs")}</h1>
+      <h1 style={{ fontSize: 34, marginBottom: 6 }}><AnimatedText text={t(lang, "contactUs")} /></h1>
       <p style={{ color: "var(--muted)", marginBottom: 24 }}>{t(lang, "contactLead")}</p>
       <div className="cgrid">
         <div className="cinfo">
