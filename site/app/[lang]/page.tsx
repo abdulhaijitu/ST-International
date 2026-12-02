@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { isLang, t } from "@/lib/i18n";
 import { allCategories, allProducts, EMAIL, PHONE, SITE } from "@/lib/data";
 import ProductCard from "@/components/ProductCard";
+import { PhotoDeck } from "@/components/ui/photo-deck";
 import QuoteForm from "@/components/QuoteForm";
 
 const alt = (path: string) => ({
@@ -29,6 +30,12 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const cats = await allCategories();
   const everything = await allProducts();
   const featured = [...everything.filter((p) => p.featured), ...everything.filter((p) => !p.featured)].slice(0, 4);
+  // hero cards: products that have a photo, at most one per category so the range shows
+  const seen = new Set<string>();
+  const deck = [...everything.filter((p) => p.featured), ...everything.filter((p) => !p.featured)]
+    .filter((p) => p.imageUrl && !seen.has(p.category) && seen.add(p.category))
+    .slice(0, 6)
+    .map((p) => ({ src: p.imageUrl!, title: p.name, place: cats.find((c) => c.slug === p.category)?.[lang] ?? "", note: p.model ? `${t(lang, "model")}: ${p.model}` : undefined, href: `/${lang}/product/${p.slug}` }));
   const ld = [
     { "@context": "https://schema.org", "@type": "Organization", name: "ST International", url: SITE, logo: `${SITE}/logo.webp`, email: EMAIL, telephone: ["+8801715575665", "+8801713297170"],
       address: { "@type": "PostalAddress", streetAddress: "Mamun Mansion, 52/2, Toyenbee Circular Road, Hatkhola, Tikatuli", addressLocality: "Dhaka", postalCode: "1203", addressCountry: "BD" } },
@@ -40,21 +47,32 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <div className="hero"><div className="wrap">
-        <div>
-          <div className="eyebrow">{t(lang, "eyebrow")}</div>
-          <h1>{t(lang, "h1a")}<br />{t(lang, "h1b")}</h1>
-          <p>{t(lang, "heroP")}</p>
-          <div className="btns">
-            <Link className="btn a" href="#quote">{t(lang, "requestQuote")}</Link>
-            <Link className="btn o" href={`/${lang}/products`}>{t(lang, "browse")}</Link>
-          </div>
-        </div>
-        <div className="qcard" id="quote">
+        <PhotoDeck
+          label={t(lang, "popular")}
+          prevLabel={t(lang, "prevItem")}
+          nextLabel={t(lang, "nextItem")}
+          photos={deck}
+          intro={
+            <div>
+              <div className="eyebrow">{t(lang, "eyebrow")}</div>
+              <h1>{t(lang, "h1a")}{" "}<br />{t(lang, "h1b")}</h1>
+              <p>{t(lang, "heroP")}</p>
+              <div className="btns">
+                <Link className="btn a" href="#quote">{t(lang, "requestQuote")}</Link>
+                <Link className="btn o" href={`/${lang}/products`}>{t(lang, "browse")}</Link>
+              </div>
+            </div>
+          }
+        />
+      </div></div>
+
+      <section className="qsec" id="quote"><div className="wrap">
+        <div className="qcard">
           <h2>{t(lang, "quickQuote")}</h2>
           <p>{t(lang, "quickQuoteP")}</p>
           <QuoteForm lang={lang} compact />
         </div>
-      </div></div>
+      </div></section>
 
       <section><div className="wrap">
         <div className="sh"><div><h2>{t(lang, "byCategory")}</h2></div><Link href={`/${lang}/products`}>{t(lang, "viewAll")}</Link></div>

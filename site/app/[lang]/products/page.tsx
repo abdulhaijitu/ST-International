@@ -38,6 +38,9 @@ export default async function Products({ params, searchParams }: { params: Promi
       <h1 style={{ fontSize: 32, margin: "4px 0 18px" }}>{active ? active[lang] : t(lang, "allProducts")}</h1>
       <div className="plist">
         <aside aria-label={t(lang, "filters")}>
+          {/* phones and tablets: the panel stays closed until asked for, so products come first */}
+          <input type="checkbox" id="filt-toggle" className="sr" />
+          <label htmlFor="filt-toggle" className="filt-btn">{t(lang, "category")} · {t(lang, "filters")}</label>
           <form action={`/${lang}/products`} method="get" className="filt">
             {q && <input type="hidden" name="q" value={q} />}
             <h2>{t(lang, "category")}</h2>

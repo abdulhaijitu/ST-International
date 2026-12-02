@@ -6,6 +6,8 @@ import { allCategories, EMAIL, PHONE, WHATSAPP } from "@/lib/data";
 import LangSwitch from "./LangSwitch";
 import { CartLink } from "./CartBits";
 import BackToTop from "./BackToTop";
+import MobileDock from "./MobileDock";
+import { WordmarkFooter } from "./ui/wordmark-footer";
 
 export async function Header({ lang }: { lang: Lang }) {
   const cats = await allCategories();
@@ -42,27 +44,28 @@ export async function Header({ lang }: { lang: Lang }) {
 
 export async function Footer({ lang }: { lang: Lang }) {
   const cats = await allCategories();
+  const tel = `tel:+88${PHONE.replace("-", "")}`;
   return (
     <>
-      <footer><div className="wrap">
-        <div className="fg">
-          <div><Image className="flogo" src="/logo.webp" alt="ST International" width={118} height={57} /><h2>ST International</h2>{t(lang, "footAddr")}<br />{t(lang, "hours")}</div>
-          <div><h2>{t(lang, "products")}</h2><ul>{cats.slice(0, 4).map((c) => <li key={c.slug}><Link href={`/${lang}/products?cat=${c.slug}`}>{c[lang]}</Link></li>)}</ul></div>
-          <div><h2>{t(lang, "getQuote")}</h2><ul><li><Link href={`/${lang}/request-quote`}>{t(lang, "quotePageTitle")}</Link></li><li><Link href={`/${lang}/products`}>{t(lang, "allProducts")}</Link></li><li><Link href={`/${lang}/about`}>{t(lang, "about")}</Link></li></ul></div>
-          <div><h2><Link href={`/${lang}/contact`}>{t(lang, "contact")}</Link></h2><a href={`tel:+88${PHONE.replace("-", "")}`}>{PHONE}</a><br />01713-297170<br /><a href={`mailto:${EMAIL}`}>{EMAIL}</a></div>
-        </div>
-        <div className="copy"><span>© {new Date().getFullYear()} ST International</span>
-          <span className="legal"><Link href={`/${lang}/privacy-policy`}>{t(lang, "privacy")}</Link><Link href={`/${lang}/terms-conditions`}>{t(lang, "terms")}</Link><Link href={`/${lang}/refund-policy`}>{t(lang, "refund")}</Link></span></div>
-      </div></footer>
+      <WordmarkFooter
+        name="ST International"
+        year={new Date().getFullYear()}
+        brand={<Image className="flogo" src="/logo.webp" alt="ST International" width={118} height={57} />}
+        description={<>{t(lang, "footAddr")}<br />{t(lang, "hours")}</>}
+        columns={[
+          { title: t(lang, "products"), links: [...cats.slice(0, 4).map((x) => ({ label: x[lang], href: `/${lang}/products?cat=${x.slug}` })), { label: t(lang, "allProducts"), href: `/${lang}/products` }] },
+          { title: t(lang, "company"), links: [{ label: t(lang, "about"), href: `/${lang}/about` }, { label: t(lang, "contactUs"), href: `/${lang}/contact` }, { label: t(lang, "quotePageTitle"), href: `/${lang}/request-quote` }] },
+          { title: t(lang, "contact"), links: [{ label: PHONE, href: tel }, { label: "01713-297170", href: "tel:+8801713297170" }, { label: "WhatsApp", href: `https://wa.me/${WHATSAPP}` }, { label: EMAIL, href: `mailto:${EMAIL}` }] },
+        ]}
+        legalLinks={[
+          { label: t(lang, "privacy"), href: `/${lang}/privacy-policy` },
+          { label: t(lang, "terms"), href: `/${lang}/terms-conditions` },
+          { label: t(lang, "refund"), href: `/${lang}/refund-policy` },
+        ]}
+      />
       <BackToTop label={t(lang, "backToTop")} />
       <a className="fab" href={`https://wa.me/${WHATSAPP}`} rel="noopener">💬 WhatsApp</a>
-      <nav className="mbar" aria-label="Mobile">
-        <Link href={`/${lang}`}>{t(lang, "home")}</Link>
-        <Link href={`/${lang}/products`}>{t(lang, "openCats")}</Link>
-        <Link href={`/${lang}/cart`}>{t(lang, "cart")}</Link>
-        <Link className="q" href={`/${lang}/request-quote`}>{t(lang, "quote")}</Link>
-        <a href={`tel:+88${PHONE.replace("-", "")}`}>{t(lang, "call")}</a>
-      </nav>
+      <MobileDock lang={lang} tel={tel} />
     </>
   );
 }

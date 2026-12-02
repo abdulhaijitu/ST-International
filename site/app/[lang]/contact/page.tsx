@@ -22,6 +22,8 @@ export default async function Contact({ params }: { params: Promise<{ lang: stri
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDR_EN)}`;
+  // Google's keyless embed; it finds the place from the address text
+  const embed = `https://www.google.com/maps?q=${encodeURIComponent(ADDR_EN)}&hl=${lang}&z=17&output=embed`;
   const ld = {
     "@context": "https://schema.org", "@type": "ContactPage", url: `${SITE}/${lang}/contact`, name: t(lang, "contactTitle"),
     mainEntity: { "@type": "Organization", name: "ST International", email: EMAIL, telephone: ["+8801715575665", "+8801713297170"],
@@ -46,6 +48,7 @@ export default async function Contact({ params }: { params: Promise<{ lang: stri
           <ContactForm lang={lang} />
         </div>
       </div>
+      <iframe className="map" src={embed} title={`${t(lang, "address")}: ST International`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
     </div>
   );
 }
